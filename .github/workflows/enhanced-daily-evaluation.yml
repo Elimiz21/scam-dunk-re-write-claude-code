@@ -1,11 +1,10 @@
 name: Enhanced Daily Stock Evaluation
 
 on:
-  # Run daily at 11 PM UTC (6 PM EST / 7 PM EDT, after market close)
-  # This allows time for after-hours data to settle and ensures we have complete daily data
-  # Only runs on weekdays; holiday check is done in the job
+  # Run once a week on Friday at 11 PM UTC (6 PM EST / 7 PM EDT).
+  # Daily scans are suspended to reduce operating costs. Holiday checks still apply.
   schedule:
-    - cron: "0 23 * * 1-5" # Monday through Friday at 11 PM UTC
+    - cron: "0 23 * * 5" # Friday at 11 PM UTC
 
   # Allow manual trigger from GitHub UI
   workflow_dispatch:
