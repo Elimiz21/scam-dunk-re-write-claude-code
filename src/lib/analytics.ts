@@ -8,6 +8,15 @@ type AnalyticsWindow = Window & {
   gtag?: (...args: unknown[]) => void;
 };
 
+// gtag.js expects the arguments object from a regular function for each
+// command, including commands queued before the external script loads.
+export function queueGoogleCommand(..._args: unknown[]) {
+  if (typeof window === "undefined") return;
+  const analyticsWindow = window as AnalyticsWindow;
+  analyticsWindow.dataLayer = analyticsWindow.dataLayer || [];
+  analyticsWindow.dataLayer.push(arguments);
+}
+
 export function trackEvent(
   eventName: string,
   parameters?: Record<string, AnalyticsValue>,
@@ -19,8 +28,7 @@ export function trackEvent(
     analyticsWindow.gtag(...args);
     return;
   }
-  analyticsWindow.dataLayer = analyticsWindow.dataLayer || [];
-  analyticsWindow.dataLayer.push(args);
+  queueGoogleCommand(...args);
 }
 
 /** Tracks an event once per browser session, avoiding double-click and refresh duplicates. */
@@ -70,6 +78,6 @@ export function setAnalyticsIdentity(input: {
     analyticsWindow.gtag(...configArgs);
     return;
   }
-  analyticsWindow.dataLayer = analyticsWindow.dataLayer || [];
-  analyticsWindow.dataLayer.push(setArgs, configArgs);
+  queueGoogleCommand(...setArgs);
+  queueGoogleCommand(...configArgs);
 }
