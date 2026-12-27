@@ -103,6 +103,8 @@ export async function getConversionFunnelReport(days = 30): Promise<ConversionFu
     }),
     prisma.user.findMany({
       select: {
+        id: true,
+        _count: { select: { conversionFunnelEvents: { where: { eventType: "PURCHASE" } } } },
         firstTouchSource: true,
         firstTouchMedium: true,
         firstTouchCampaign: true,
@@ -110,6 +112,8 @@ export async function getConversionFunnelReport(days = 30): Promise<ConversionFu
     }),
   ]);
 
+  // One milestone per account, even across repeated scans and renewals.
+  const everScanned = new Set(startedScanningUsers.map((row) => row.userId));
   const countEvents = (events: Array<{ eventType: string }>, eventType: EventType) =>
     events.filter((event) => event.eventType === eventType).length;
   const allTime = {
@@ -167,11 +171,13 @@ export async function getConversionFunnelReport(days = 30): Promise<ConversionFu
       capturedSignUps: attributionUsers.filter((user) => user.firstTouchSource !== null).length,
       sources: buildAcquisitionBreakdown(
         attributionUsers.map((user) => ({
+          scanned: everScanned.has(user.id),
+          purchased: user._count.conversionFunnelEvents > 0,
           source: user.firstTouchSource,
           medium: user.firstTouchMedium,
           campaign: user.firstTouchCampaign,
         })),
-      ).slice(0, 10),
+      ),
     },
     daily,
   };
