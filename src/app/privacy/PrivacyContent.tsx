@@ -22,7 +22,7 @@ export default function PrivacyContent() {
                 and protect your information.
               </p>
               <p className="mt-2 text-[13px] text-muted-foreground">
-                Last Updated: December 2024
+                Last Updated: December 27, 2026
               </p>
             </div>
 
@@ -257,7 +257,13 @@ export default function PrivacyContent() {
                   We use essential cookies for authentication and session
                   management.
                 </p>
-                <p>We do NOT use advertising cookies or third-party tracking.</p>
+                <p>We store a first-visit cookie for up to 90 days to remember the referring site,
+                  campaign and analytics identifier. We associate that information with your account
+                  to measure registrations, first scans and subscriptions. Google Analytics and Vercel
+                  Analytics help us understand website usage. Google Analytics may set cookies and
+                  receive a pseudonymous account identifier, pages viewed, scan activity (including
+                  ticker and risk level), plan and purchase events. You can block or clear cookies
+                  in your browser. Blocking essential cookies may prevent sign-in.</p>
               </div>
             </section>
 
